@@ -1,0 +1,249 @@
+<!--
+PROJETO: Calculadora simples
+
+FUNCIONAMENTO:
+- Permite ao usuário montar uma expressão matemática clicando nos botões
+- Mostra a expressão sendo digitada na tela
+- Calcula o resultado ao clicar em "="
+- Permite limpar tudo ou apagar o último caractere
+
+ESTADO:
+- expressao (string)
+  → armazena tudo que o usuário digitou (ex: "2+3*5")
+
+FLUXO:
+1. Quando um botão numérico ou operador é clicado:
+   - adiciona o valor do botão na string "expressao"
+   - atualiza o display com a expressão atual
+
+2. Quando o botão "=" é clicado:
+   - tenta resolver a expressão com eval()
+   - se funcionar:
+       → mostra o resultado
+       → converte o resultado para string
+   - se der erro:
+       → mostra "Erro"
+       → limpa a expressão
+
+3. Quando o botão "Limpar" é clicado:
+   - zera a expressão
+   - limpa o display
+
+4. Quando o botão "Apagar (X)" é clicado:
+   - remove o último caractere da expressão (slice)
+   - atualiza o display
+
+FUNÇÕES/CONCEITOS IMPORTANTES:
+- eval():
+  → interpreta e resolve a expressão matemática digitada
+
+- try/catch:
+  → evita que o programa quebre caso a expressão seja inválida
+
+- slice(0, -1):
+  → remove o último caractere da string
+
+INTERFACE:
+- input (#mostragem) mostra a expressão/resultados
+- botões constroem a expressão dinamicamente
+ -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body{
+            height: 100vh;
+        }
+
+        body{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background-color: rgb(72, 71, 71);
+        }
+
+        .conteiner{
+            background-color: rgb(0, 0, 0);
+            width: 25%;
+            height: 70%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 5px solid black;
+        }
+
+        #mostragem{
+            font-size: 30px;
+            color: #000;
+            text-align: center;
+            width: 100%;
+            height: 20%;
+        }
+
+        .botoes{
+            width: 100%;
+            height: 80%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+        }
+
+        #limpar{
+            grid-column: 1/3;
+            font-size: 25px;
+        }
+        #apagar{
+            grid-column: 3/5;
+            font-size: 25px;
+        }
+
+        .btn, .btnOperador, .igual{
+            font-size: 25px;
+        }
+
+        h1{
+            color: #ffffff;
+        }
+
+        @media (min-width: 320px) and (max-width: 600px){
+            .conteiner{
+                width: 90%;
+                
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Calculadora simples</h1>
+
+    <div class="conteiner">
+
+        <input type="text" id="mostragem" disabled>
+
+        <div class="botoes">
+
+            <button class="btn">7</button>
+            <button class="btn">8</button>
+            <button class="btn">9</button>
+            <button class="btn">/</button>
+
+            <button class="btn">4</button>
+            <button class="btn">5</button>
+            <button class="btn">6</button>
+            <button class="btn">*</button>
+
+            <button class="btn">1</button>
+            <button class="btn">2</button>
+            <button class="btn">3</button>
+            <button class="btn">-</button>
+
+            <button class="btn">0</button>
+            <button class="btn">.</button>
+            <button class="igual">=</button>
+            <button class="btn">+</button>
+
+            <button id="limpar">Limpar</button>
+            <button id="apagar">X</button>
+        </div>
+    </div>
+
+    <script>
+        const $mostragem = document.querySelector('#mostragem');
+        const $btns = document.querySelectorAll('.btn');
+        const $igual = document.querySelector('.igual');
+        const $limpar = document.querySelector('#limpar');
+        const $apagar = document.querySelector('#apagar');
+
+        let expressao = '';
+
+        $btns.forEach(botao => {
+            botao.addEventListener('click', () =>{
+
+                expressao += botao.textContent;
+                $mostragem.value = expressao;
+            })
+        })
+
+        $igual.addEventListener('click', () => {
+
+            //serve pra 'tentar' fazer algo que pode quebra seu código se der errado
+            try{
+
+                //eval tenta resolver a expressão que o usuário escrever(se der errado quebra seu código)
+                expressao = eval(expressao);
+                $mostragem.value = (expressao);
+
+            }
+            // se eval não conseguir vai gerar um erro e pra isso vem o catch, ele diz: se der erro eu vou fazer tal coisa abaixo no meu bloco de código pra evitar quebrar o programa.
+            catch{
+
+                $mostragem.value = 'Erro';
+                expressao = '';
+
+            }
+
+            //o eval dá o resultado em forma de number e eu prefiro usar string na expressão, isso previne erros após a resposta
+            expressao = String(expressao);
+        })
+
+        $limpar.addEventListener('click', () => {
+
+            expressao = '';
+            $mostragem.value = expressao;
+        })
+
+        $apagar.addEventListener('click', () => {
+
+            //slice pega um 'pedaço'/osCaracteres da string dentro da variável expressão começando pelo indice 0 e terminando no ultimo -1, ou seja pega todas os caracteres menos o ultimo. 
+                                                                                           
+            expressao = expressao.slice(0, -1);
+
+            /* 1. O primeiro número (0)
+
+            É de onde começa o recorte.
+            Então: comece do primeiro caractere.
+
+            2. O segundo número (-1)
+
+            Indica onde parar, mas sem incluir esse índice.
+
+            Quando você usa -1, o JavaScript entende:
+
+            “Pare um antes do último caractere.”
+
+            Ou seja, ele recorta a string toda menos o último caractere. */
+
+            
+            /* 🧠 Por que o -1 funciona assim?
+
+            Porque o slice permite índices negativos, e eles contam de trás pra frente.
+
+            -1 → último caractere
+
+            -2 → penúltimo
+
+            -3 → antepenúltimo, etc.
+
+            Mas como o slice não inclui o índice final, ele corta antes dele. */
+
+            $mostragem.value = expressao;
+        })
+
+    </script>
+</body>
+</html>
